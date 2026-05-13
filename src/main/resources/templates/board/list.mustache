@@ -1,6 +1,6 @@
 {{> layout/header}}
 <div class="container p-5 flex-grow-1">
-    {{#boardList}}
+    {{#boardPage.list}}
         <div class="card mb-3">
             <div class="card-body">
                 <h4 class="card-title mb-3">{{title}}</h4>
@@ -9,12 +9,25 @@
                 <a href="/board/{{id}}" class="btn btn-primary">상세보기</a>
             </div>
         </div>
-    {{/boardList}}
+    {{/boardPage.list}}
 
+    <!-- 페이지 네비게이션  시작 -->
     <ul class="pagination d-flex justify-content-center">
-        <li class="page-item"><a href="" class="page-link">Previous</a></li>
-        <li class="page-item"><a href="" class="page-link"> Next</a></li>
+        <!--  이전 페이지 버튼 (첫 페이지 disabled 처리)       -->
+        <li class="page-item {{#boardPage.first}} disabled {{/boardPage.first}}">
+            <a class="page-link disabled" href="/?page={{boardPage.prevPage}}$size={{boardPage.size}}">Previous</a>
+        </li>
+
+        <!--  동적으로 총 게시물 갯수와 한 화면에 보여질 개수를 확인해서 계산      -->
+        <li class="page-item"><a class="page-link" href="/page=1&size=2">1</a></li>
+        <li class="page-item active"><a class="page-link" href="/page=2&size=2">2</a></li>
+        <li class="page-item"><a class="page-link" href="/page=3&size=2">3</a></li>
+
+
+        <li class="page-item"><a class="page-link" href="#">Next</a></li>
     </ul>
+    <!-- 페이지 네비게이션  종료 -->
+
 </div>
 
 {{> layout/footer}}
