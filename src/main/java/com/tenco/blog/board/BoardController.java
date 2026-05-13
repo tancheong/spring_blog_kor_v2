@@ -53,14 +53,18 @@ public class BoardController {
      * 주소설계 : http://localhost:8080/
      */
     // 페이징 처리 주소설계 : http://localhost:8080/?page=1&size=2
-    // @RequestParam(name = "page") 필수 값 처리
+    // 페이징 처리 주소설계 : http://localhost:8080/ <--- defaultValue 로 동작
+    // @RequestParam(name= "page") 필수 값 처리
     @GetMapping({"/board/list", "/"})
     public String list(Model model,
                        @RequestParam(name = "page", defaultValue = "1") Integer page,
-                       @RequestParam(name = "size", defaultValue = "2") Integer size) {
+                       @RequestParam(name = "size", defaultValue = "5") Integer size,
+                       @RequestParam(name = "keyword", required = false) String keyword) {
 
-        BoardResponse.PageDTO boardPage = (BoardResponse.PageDTO) boardService.게시글목록(page, size);
-        model.addAttribute("boardList", boardPage);
+
+        BoardResponse.PageDTO boardPage = boardService.게시글목록(page, size, keyword);
+        model.addAttribute("boardPage", boardPage);
+        model.addAttribute("keyword", keyword != null ? keyword : "");
         return "board/list";
     }
 //    @GetMapping({"/", "index"})
