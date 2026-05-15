@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.sql.Timestamp;
+import java.util.List;
 
 @Data
 @NoArgsConstructor
@@ -31,6 +32,12 @@ public class User {
     @Column(nullable = true) // null 허용, 기본값
     private String profileImage; // 프로필 이미지는 선택 사항(회원가입시)
 
+    // User : UserRole 연관 관계를 단방향 1 : N 구조 설계
+    // DB 기준으로 FK 컬럼이나(키) 1 : N 구조에서 항상 누가 FK 컬럼을 가지고 있어야 하지?
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @JoinColumn(name = "user_id")
+    private List<UserRole> role;
+
     @Builder
     public User(Integer id, String username, String password,
                 String email, Timestamp createdAt,
@@ -44,8 +51,16 @@ public class User {
     }
 
     // 편의 기능 추가 - 회원 정보 수정
-    public void update(UserRequest.UpdateDTO updateDTO) {
+    public void update(UserRequest.UpdateDTO updateDTO, String newProfileImageFileName) {
         this.password = updateDTO.getPassword();
-        // Dirty Checking 처리
+        this.profileImage = newProfileImageFileName;
     }
+
+    // 관리자 여부 확인 편의 메서드
+    public boolean isAdmin() {
+        return hasRole(Role.ADMIN);
+    }
+
+    // 머스태치 화면에서 사용할 편의 메서드
+
 }

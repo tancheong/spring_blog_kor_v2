@@ -1,4 +1,4 @@
-package com.tenco.blog.util;
+package com.tenco.blog._core.util;
 
 import com.tenco.blog._core.errors.Exception400;
 import org.springframework.web.multipart.MultipartFile;
@@ -13,7 +13,11 @@ import java.util.UUID;
 // IoC 안함 (파일 기능 처리에만 동작할 수 있도록 static 메서드로 구현할 예정)
 public class FileUtil {
     // 업로드될 파일 경로를 미지 상수로 지정
-    public static final String IMAGES_DIR = "C:\\upload";
+    // System.getProperty("user.home")을 사용해서 OS 상관없이 사용자 홈 경로를 동적으로 설정해서 가져 옴
+    // 예) window : C:\Users\사용명\blog_uploads
+    // 예) Mac : /Users/사용자명/blog_uploads
+    public static final String IMAGES_DIR = Paths.get(System.getProperty("user.home"), "blog_uploads").toString();
+
     // 1. 파일 저장 하는 기능
     public static String saveFile(MultipartFile file, String uploadDir) throws IOException {
         // 1단계 : 파일 유효성 검사 - 파일이 없거나 크기가 0이면 오류
@@ -52,6 +56,17 @@ public class FileUtil {
         return savedFileName;
     }
     // 2. 파일 삭제 하는 기능
+    public static void deleteFile(String fileName, String uploadDir) throws IOException {
+        if (fileName == null || fileName.isEmpty()) {
+            return;
+        }
+        // Path -> C://upload/xxx_a.png
+        Path filePath = Paths.get(uploadDir, fileName);
+        if (Files.exists(filePath)) {
+            // 정확한 폴더 경로 존재 확인, 파일명 기준으로 파일이 존재한다면,
+            Files.delete(filePath); // 실제 폴더에서 파일 삭제 됨.
+        }
+    }
 
     // 3. 편의 기능 만들 예정 (이미지 파일이 맞는지 확인)
     public static boolean isImageFile(MultipartFile file) {

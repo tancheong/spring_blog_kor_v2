@@ -2,6 +2,7 @@ package com.tenco.blog._core.config;
 
 import com.tenco.blog._core.interceptor.LoginInterceptor;
 import com.tenco.blog._core.interceptor.SessionInterceptor;
+import com.tenco.blog._core.util.FileUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Configuration;
@@ -9,6 +10,8 @@ import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistration;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+import java.nio.file.Paths;
 
 // 자바 코드로 스프링 부트 설정 파일을 다둘 수 있다.
 
@@ -53,6 +56,8 @@ public class WebMvcConfig implements WebMvcConfigurer {
                     // H2 데이터베시스 콘솔( 개발 환경용)
                     "/h2-console/**"    // H2 콘솔 접근
                 );
+    // 관리자 페이지 요청이 들어왔을 때 1단계 로그인 여부 확인, 2단계 Role 확인해서
+        // ADMIN일 경우만 관리자 페이지로 이동 가능하게 처리
     }
 
     // 정적 리소스 핸들러 설정
@@ -61,10 +66,10 @@ public class WebMvcConfig implements WebMvcConfigurer {
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        String externalPath = Paths.get(FileUtil.IMAGES_DIR).toString();
         registry.addResourceHandler("/images/**")
-                // 추후 C:upload/
-                // C:\\upload
-                .addResourceLocations("file:///C:/upload/");
+                // file : 추가하기
+                .addResourceLocations("file:" + externalPath);
     }
 }
 
