@@ -50,7 +50,7 @@ public class RestControllerTest {
     // Server to Server (시작은 우리 웹 브라우저에서 출발)
     // http://localhost:8080/exchange-test
     @GetMapping("/exchange-test")
-    public String test2() {
+    public ResponseEntity test2() {
 
         // 1. 다른 서버로 요청할 주소
         String url = "https://jsonplaceholder.typicode.com/posts";

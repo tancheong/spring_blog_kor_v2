@@ -42,4 +42,13 @@ public interface UserRepository extends JpaRepository<User, Integer> {
     // 트랜잭션이 끝나는 시점에 JPA가 변경된 내용을 자동으로 감시하여
     // DB에 UPDATE 쿼리를ㄹ 날려주는 기능을 말한다.
 
+    // 암호화 처리 시 사용자의 이름만 받을 수 있도록 쿼리를 수정한다.
+    @Query("""
+                SELECT distinct u FROM User u
+                LEFT JOIN FETCH u.roles r
+                WHERE u.username = :username
+            """)
+    Optional<User> findByUsernameWithRoles(@Param("username") String username);
+
+
 }
